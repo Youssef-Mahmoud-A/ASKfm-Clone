@@ -1,77 +1,63 @@
-# ASKfm Clone -- Backend API
+# ASKfm Clone: Backend API
 
-A RESTful backend inspired by ASKfm, built with **Node.js, Express,
-MongoDB, and Redis**. It provides authentication, user profile
-management, and question/message functionality, including optional
-anonymous submissions and image attachments.
+A personal project I built to learn backend development. It is a REST API inspired by ASKfm, made with **Node.js, Express, MongoDB and Redis**, where users can sign up and receive questions, including anonymous ones.
 
-> This repository contains the backend API, not a frontend application.
+There is no frontend, and it is not meant to be used as a production service.
 
 ## Features
 
-### Authentication and account management
+**Authentication and accounts**
 
--   Email/password registration and login.
--   Email confirmation using one-time passwords (OTPs).
--   Google sign-in using Google ID token verification.
--   Forgot-password and password-reset flows.
--   JWT access and refresh tokens.
--   Token revocation and refresh-token rotation.
--   Logout from the current device or all sessions.
+- Email/password registration and login
+- Email confirmation with one-time passwords (OTPs)
+- Google sign-in through Google ID token verification
+- Forgot-password and password-reset flow
+- JWT access and refresh tokens, with refresh-token rotation and revocation
+- Logout from the current device or from all sessions
 
-### Questions and messages
+**Questions and messages**
 
--   Send messages to registered users.
--   Optional authentication when submitting a message, allowing
-    anonymous submissions.
--   Attach up to three images to a message.
--   Retrieve received, sent, or combined message lists with pagination.
--   Retrieve a received message by ID.
--   Delete a received message.
+- Send a message to any registered user, signed in or anonymously
+- Attach up to three images per message
+- List received, sent or all messages with pagination
+- Read or delete a received message
 
-### User profiles
+**Infrastructure and security**
 
--   Retrieve the authenticated user's profile.
--   Upload a profile image.
--   Admin-authorized user update endpoint.
-
-### Infrastructure and security
-
--   MongoDB persistence through Mongoose.
--   Redis for OTP storage, caching, token revocation, and rate limiting.
--   Request validation with Zod.
--   Password hashing with bcrypt.
--   JWT authentication and role authorization.
--   Helmet security headers and request logging with Morgan.
--   Rate limiting, including a login-specific limiter.
--   File-type validation based on file contents.
+- MongoDB persistence through Mongoose
+- Redis for OTPs, token revocation and rate limiting
+- Request validation with Zod
+- Password hashing with bcrypt, and phone numbers encrypted with AES-256-CBC
+- Role-based authorization
+- Helmet security headers and Morgan request logging
+- Upload checks based on file contents, not only the file extension
 
 ## Tech stack
 
--   **Runtime:** Node.js (the package configuration specifies `26.13.0`)
--   **Web framework:** Express 5
--   **Database:** MongoDB / Mongoose
--   **Cache and temporary state:** Redis
--   **Authentication:** JSON Web Tokens, Google OAuth token
-    verification, bcrypt
--   **Validation:** Zod
--   **File uploads:** Multer, `file-type`
--   **Email:** Nodemailer
--   **Security and middleware:** Helmet, `express-rate-limit`, Morgan
+| Area | Technology |
+| --- | --- |
+| Runtime | Node.js `26.13.0` |
+| Web framework | Express 5 |
+| Database | MongoDB, Mongoose |
+| Cache and temporary state | Redis |
+| Authentication | JSON Web Tokens, `google-auth-library`, bcrypt |
+| Validation | Zod |
+| File uploads | Multer, `file-type` |
+| Email | Nodemailer (Gmail) |
+| Security and middleware | Helmet, CORS, `express-rate-limit`, `geoip-lite`, Morgan |
 
 ## Getting started
 
 ### Prerequisites
 
--   Node.js `26.13.0` (or a compatible version)
--   MongoDB
--   Redis
--   SMTP credentials for account-confirmation and password-reset emails
--   Google OAuth Web Client ID(s), if using Google sign-in
+- Node.js `26.13.0`
+- MongoDB and Redis, both running before the API starts
+- A Gmail account with an [app password](https://support.google.com/accounts/answer/185833), used to send OTP emails
+- A Google OAuth Web Client ID, if you want to use Google sign-in
 
 ### Installation
 
-``` bash
+```bash
 git clone https://github.com/Youssef-Mahmoud-A/ASKfm-Clone.git
 cd ASKfm-Clone
 npm install
@@ -79,31 +65,26 @@ npm install
 
 ### Environment variables
 
-The application loads `.env.development` or `.env.production` according
-to `NODE_ENV`.
+The app loads `.env.development` or `.env.production` from the project root, depending on `NODE_ENV`.
 
-Create the appropriate environment file in the project root. The
-configuration reads these variables:
-
-``` env
+```env
 PORT=9000
 
 DB_URI=mongodb://127.0.0.1:27017/askfm
 REDIS_URI=redis://127.0.0.1:6379
 
-APP_EMAIL=your-email@example.com
-APP_PASSWORD=your-email-app-password
 APPLICATION_NAME=ASKfm Clone
+APP_EMAIL=your-email@gmail.com
+APP_PASSWORD=your-gmail-app-password
 
 SALT=12
 IV_LENGTH=16
-ENC_KEY=replace-with-a-secure-encryption-key
+ENC_KEY=replace-with-exactly-32-characters
 
-ACCESS_ADMIN_TOKEN_SIGNATURE=replace-with-a-secure-secret
-REFRESH_ADMIN_TOKEN_SIGNATURE=replace-with-a-secure-secret
 ACCESS_USER_TOKEN_SIGNATURE=replace-with-a-secure-secret
 REFRESH_USER_TOKEN_SIGNATURE=replace-with-a-secure-secret
-
+ACCESS_ADMIN_TOKEN_SIGNATURE=replace-with-a-secure-secret
+REFRESH_ADMIN_TOKEN_SIGNATURE=replace-with-a-secure-secret
 ACCESS_TOKEN_EXPIRES_IN=1800
 REFRESH_TOKEN_EXPIRES_IN=31536000
 
@@ -115,169 +96,100 @@ FACEBOOK=
 INSTAGRAM=
 ```
 
-Use strong, unique secrets in real deployments. Keep environment files
-out of version control and never commit real credentials. Multiple
-Google client IDs and allowed origins can be provided as comma-separated
-values.
+| Variable | Notes |
+| --- | --- |
+| `ENC_KEY` | Must be exactly 32 characters, otherwise signup fails with `Invalid key length` |
+| `*_TOKEN_SIGNATURE` | Use a different secret for each of the four |
+| `*_EXPIRES_IN` | Token lifetimes in seconds |
+| `WEB_CLIENT_IDS`, `ORIGINS` | Both must be set or the app will not start. Separate multiple values with commas |
+| `TWITTER`, `FACEBOOK`, `INSTAGRAM` | Links shown in the email template |
+
+Generate a valid `ENC_KEY` with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"
+```
+
+Never commit environment files or real credentials.
 
 ### Run the API
 
-Development mode:
+Development, restarting when files in `src/` change:
 
-``` bash
+```bash
 npm run start:dev
 ```
 
-Production script:
+There is also a `start:prod` script that runs the API in cluster mode. It needs [PM2](https://pm2.keymetrics.io/) installed globally (`npm install -g pm2`).
 
-``` bash
-npm run start:prod
-```
+The API listens on `http://localhost:9000` unless `PORT` is set.
 
-The API uses port `9000` by default unless `PORT` is set. The production
-script starts the application through PM2 in cluster mode. For
-production, configure your process manager and reverse proxy (such as
-Nginx) for your server environment.
+> **Getting `429 Too Many Requests` on every request?** The rate limiter only accepts requests from IP addresses located in Egypt, and `localhost` has no location. For local development, change the `limit` function in `src/common/utils/limiter.js` to return `limit` for every request.
 
 ## API overview
 
-The examples below assume the API is running at:
-
-``` text
-http://localhost:9000
-```
-
-### Base route
-
-  Method   Endpoint   Description
-  -------- ---------- ----------------------
-  `GET`    `/`        API welcome response
-
-### Authentication -- `/auth`
-
-  ---------------------------------------------------------------------------------
-  Method                  Endpoint                          Description
-  ----------------------- --------------------------------- -----------------------
-  `POST`                  `/auth/signup`                    Register with email and
-                                                            password
-
-  `POST`                  `/auth/login`                     Log in with email and
-                                                            password
-
-  `POST`                  `/auth/signup-with-gmail`         Sign up or log in using
-                                                            a Google ID token
-
-  `PATCH`                 `/auth/confirm-email`             Confirm an email
-                                                            address using an OTP
-
-  `PATCH`                 `/auth/resend-confirm-email`      Request another
-                                                            email-confirmation OTP
-
-  `POST`                  `/auth/forgot-password-request`   Request a
-                                                            password-reset OTP
-
-  `POST`                  `/auth/confirm-forgot-password`   Verify the
-                                                            password-reset OTP
-
-  `PATCH`                 `/auth/reset-password`            Set a new password
-  ---------------------------------------------------------------------------------
-
-### Users -- `/user`
-
-  -----------------------------------------------------------------------------
-  Method            Endpoint                Description       Access
-  ----------------- ----------------------- ----------------- -----------------
-  `GET`             `/user/`                Get the current   Authenticated
-                                            user's profile    
-
-  `PATCH`           `/user/profile-image`   Upload a profile  Authenticated
-                                            image             
-
-  `PATCH`           `/user/`                Update a user     Admin
-
-  `POST`            `/user/rotate-token`    Rotate            Refresh token
-                                            access/refresh    
-                                            credentials       
-
-  `POST`            `/user/logout`          Log out from a    Authenticated
-                                            device or all     
-                                            sessions          
-  -----------------------------------------------------------------------------
-
-### Messages -- `/message`
-
-  -----------------------------------------------------------------------------
-  Method            Endpoint                Description       Access
-  ----------------- ----------------------- ----------------- -----------------
-  `POST`            `/message/`             Send a message;   Public / optional
-                                            authentication is auth
-                                            optional          
-
-  `GET`             `/message/`             Get a paginated   Authenticated
-                                            message list      
-
-  `GET`             `/message/:messageId`   Get a received    Authenticated
-                                            message by ID     recipient
-
-  `DELETE`          `/message/:messageId`   Delete a received Authenticated
-                                            message by ID     recipient
-  -----------------------------------------------------------------------------
-
-The message-list endpoint accepts these query parameters:
-
-  Parameter   Values          Description
-  ----------- --------------- ------------------------------------
-  `type`      `0`, `1`, `2`   `0`: received, `1`: sent, `2`: all
-  `page`      Number          Page number (defaults to `1`)
-  `limit`     Number          Results per page (defaults to `5`)
-
-### Sending a message
-
-`POST /message/` accepts `multipart/form-data`. The receiver ID is
-required. A message must include text content, at least one attachment,
-or both. Up to three image attachments are accepted.
-
-Example form fields:
-
-``` text
-receiverId: <user-id>
-content: Your question or message
-```
-
-For an anonymous submission, omit the `Authorization` header. To submit
-as a signed-in user, include the bearer access token.
+This is a summary of the endpoints. The [Postman collection](#postman-collection) has the full details: request fields, validation rules and example responses.
 
 ### Authentication header
 
-For protected endpoints, send the access token using the standard
-bearer-token format:
+Send the access token on its own in the `Authorization` header, **without** a `Bearer` prefix:
 
-``` http
-Authorization: Bearer <access-token>
+```http
+Authorization: <access-token>
 ```
 
-## File upload implementation
+`POST /user/rotate-token` expects the refresh token in the same header.
 
-Uploads use **Multer memory storage**. Files are first held in memory,
-then their actual file type is checked using `file-type`. Valid files
-are written to local storage under the `assets/` directory, using
-generated UUID-based filenames.
+### Authentication: `/auth`
 
-Current upload locations include:
+| Method | Endpoint | Description | Body |
+| --- | --- | --- | --- |
+| `POST` | `/auth/signup` | Register and receive a confirmation OTP | `username`, `email`, `phone`, `password`, `confirmPassword` |
+| `PATCH` | `/auth/confirm-email` | Confirm the email address | `email`, `otp` |
+| `PATCH` | `/auth/resend-confirm-email` | Request another confirmation OTP | `email` |
+| `POST` | `/auth/login` | Log in and receive tokens | `email`, `password` |
+| `POST` | `/auth/signup-with-gmail` | Sign up or log in with Google | `idToken` |
+| `POST` | `/auth/forgot-password-request` | Request a password-reset OTP | `email` |
+| `POST` | `/auth/confirm-forgot-password` | Check a password-reset OTP | `email`, `otp` |
+| `PATCH` | `/auth/reset-password` | Set a new password | `email`, `otp`, `password`, `confirmPassword` |
 
--   `assets/messages/` for message attachments
--   `assets/users/` for profile images
+### Users: `/user`
 
-The application exposes the `assets` directory through the `/assets`
-static route. Files are stored on the server's local filesystem; this
-implementation does **not** integrate with AWS S3 or another
-object-storage service.
+| Method | Endpoint | Description | Access |
+| --- | --- | --- | --- |
+| `GET` | `/user/` | Get the current user's profile | Access token |
+| `PATCH` | `/user/profile-image` | Upload an image in the `attachment` form field | Access token |
+| `PATCH` | `/user/` | Update the signed-in admin's own account | Admin access token |
+| `POST` | `/user/rotate-token` | Get a new pair of tokens | Refresh token |
+| `POST` | `/user/logout` | Log out. JSON body: `{"action": 0}` for this device, `{"action": 1}` for all sessions | Access token |
+
+### Messages: `/message`
+
+| Method | Endpoint | Description | Access |
+| --- | --- | --- | --- |
+| `POST` | `/message/` | Send a message | Public, access token optional |
+| `GET` | `/message/` | List messages, newest first | Access token |
+| `GET` | `/message/:messageId` | Get a received message | Recipient |
+| `DELETE` | `/message/:messageId` | Delete a received message | Recipient |
+
+To send a message anonymously, leave out the `Authorization` header.
+
+## Postman collection
+
+[`postman/ASKfm-Clone.postman_collection.json`](postman/ASKfm-Clone.postman_collection.json) documents every endpoint, with example requests and responses.
+
+1. In Postman, choose **Import** and select the file.
+2. Open the collection's **Variables** tab and set `baseUrl`, plus an `email` you can receive mail at.
+3. Run **Sign up**, put the code from the email in the `otp` variable, then run **Confirm email** and **Log in**.
+
+Logging in saves the access and refresh tokens, so the other requests are authorized automatically.
 
 ## Project structure
 
-``` text
+```text
+postman/                 # Postman collection
 src/
-├── DB/                  # Database connection and Mongoose models
+├── DB/                  # MongoDB and Redis connections, Mongoose models
 ├── common/              # Shared utilities, services, security, validation
 ├── middleware/          # Authentication, validation, uploads, error handling
 ├── modules/
@@ -288,39 +200,16 @@ src/
 └── main.js              # Express application setup
 ```
 
-## API testing and documentation
+## Current limitations
 
-The API can be tested with Postman. A useful Postman collection can
-group requests by Authentication, Users, and Messages, and use
-collection or environment variables for the API base URL and access
-token.
+Things I have not built or finished yet:
 
-AI tools can assist with drafting endpoint descriptions, organizing
-request examples, and maintaining API documentation. Generated
-documentation should always be checked against the actual routes,
-validation schemas, and response behavior.
-
-## Current scope
-
-The current implementation supports message creation, retrieval,
-listing, and deletion. It does not expose a separate endpoint for
-answering or editing a question/message.
-
-## Notes
-
--   The API requires reachable MongoDB and Redis instances during
-    startup.
--   Email-based account flows require working SMTP credentials.
--   Google sign-in requires correctly configured Google Web Client
-    ID(s).
--   Uploaded files are stored locally, so production deployments should
-    account for persistent storage, backups, and disk capacity.
--   Do not use the example environment values as production secrets.
+- Messages can be sent, read, listed and deleted, but not answered or edited.
+- Uploading a profile image stores the file and returns its path, but does not link it to the user's profile yet.
+- The `ORIGINS` list is read but not enforced yet.
+- Uploaded images are stored on the local disk.
+- There are no automated tests yet.
 
 ## Author
 
-**Youssef Mahmoud**
-
--   GitHub: [Youssef-Mahmoud-A](https://github.com/Youssef-Mahmoud-A)
--   Repository:
-    [ASKfm-Clone](https://github.com/Youssef-Mahmoud-A/ASKfm-Clone)
+**Youssef Mahmoud** ([GitHub](https://github.com/Youssef-Mahmoud-A))

@@ -1,0 +1,3016 @@
+{
+  "info": {
+    "name": "ASKfm Clone API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "A personal project for learning backend development. It is an API inspired by ASKfm: accounts, profiles, and questions/messages with optional anonymity and image attachments.\n\n## Getting started\n\n1. Open the collection's **Variables** tab. Set `baseUrl` if the API is not at `http://localhost:9000`, and set `email` to an address you can receive mail at.\n2. Run **Sign up**. A 6-digit code is sent to that address.\n3. Put the code in the `otp` variable and run **Confirm email**.\n4. Run **Log in**. The tokens are saved, and every other request uses them automatically.\n\n## Authentication\n\nSend the access token on its own in the `Authorization` header, **without** a `Bearer` prefix. **Rotate tokens** is the exception: it takes the refresh token.\n\n## Responses\n\nSuccessful requests return `message`, `status` and, when there is something to return, `data`. Failed requests return `error_message`, and validation errors list each problem under `cause`.\n\n## Rate limits\n\nEach endpoint accepts 1,000 requests per 15 minutes per IP address. Login allows 5 failed attempts per 5 minutes. Requests are only accepted from IP addresses located in Egypt, and anything else, including `localhost`, gets `429 Too Many Requests`. The README explains how to change this for local development."
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "Authorization",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{accessToken}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "General",
+      "item": [
+        {
+          "name": "API status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "Returns a welcome message. Use it to check that the API is reachable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Running",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    ""
+                  ]
+                },
+                "description": "Returns a welcome message. Use it to check that the API is reachable."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Welcome to the API 👌\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "description": "Registration, email confirmation, login, Google sign-in and password reset. These requests need no token.",
+      "item": [
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup"
+              ]
+            },
+            "description": "Creates an account and emails a 6-digit confirmation code. The account cannot log in until the email is confirmed.\n\n| Field | Rules |\n| --- | --- |\n| `username` | First and last name separated by a space, each 2 to 25 characters |\n| `email` | Must not be registered already |\n| `phone` | International format, for example `+201001234567` |\n| `password` | 8 to 16 characters with an uppercase letter, a lowercase letter, a digit and a special character |\n| `confirmPassword` | Must match `password` |\n\nThe new user's ID is saved to the `receiverId` variable, so you can send messages to yourself while testing."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const { data } = pm.response.json();",
+                  "    pm.collectionVariables.set(\"receiverId\", data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Account created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/signup",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signup"
+                  ]
+                },
+                "description": "Creates an account and emails a 6-digit confirmation code. The account cannot log in until the email is confirmed.\n\n| Field | Rules |\n| --- | --- |\n| `username` | First and last name separated by a space, each 2 to 25 characters |\n| `email` | Must not be registered already |\n| `phone` | International format, for example `+201001234567` |\n| `password` | 8 to 16 characters with an uppercase letter, a lowercase letter, a digit and a special character |\n| `confirmPassword` | Must match `password` |\n\nThe new user's ID is saved to the `receiverId` variable, so you can send messages to yourself while testing."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 201,\n  \"data\": {\n    \"_id\": \"6b280ae2aab19ddd16604bd7\",\n    \"firstName\": \"Sara\",\n    \"lastName\": \"Ali\",\n    \"email\": \"sara@example.com\",\n    \"coverImage\": [],\n    \"gender\": 0,\n    \"role\": 0,\n    \"provider\": 0,\n    \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n    \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n    \"__v\": 0,\n    \"username\": \"Sara Ali\",\n    \"id\": \"6b280ae2aab19ddd16604bd7\"\n  }\n}"
+            },
+            {
+              "name": "Email already registered",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/signup",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signup"
+                  ]
+                },
+                "description": "Creates an account and emails a 6-digit confirmation code. The account cannot log in until the email is confirmed.\n\n| Field | Rules |\n| --- | --- |\n| `username` | First and last name separated by a space, each 2 to 25 characters |\n| `email` | Must not be registered already |\n| `phone` | International format, for example `+201001234567` |\n| `password` | 8 to 16 characters with an uppercase letter, a lowercase letter, a digit and a special character |\n| `confirmPassword` | Must match `password` |\n\nThe new user's ID is saved to the `receiverId` variable, so you can send messages to yourself while testing."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Email exists!\",\n  \"cause\": {}\n}"
+            },
+            {
+              "name": "Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/signup",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signup"
+                  ]
+                },
+                "description": "Creates an account and emails a 6-digit confirmation code. The account cannot log in until the email is confirmed.\n\n| Field | Rules |\n| --- | --- |\n| `username` | First and last name separated by a space, each 2 to 25 characters |\n| `email` | Must not be registered already |\n| `phone` | International format, for example `+201001234567` |\n| `password` | 8 to 16 characters with an uppercase letter, a lowercase letter, a digit and a special character |\n| `confirmPassword` | Must match `password` |\n\nThe new user's ID is saved to the `receiverId` variable, so you can send messages to yourself while testing."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Validation Error\",\n  \"cause\": [\n    {\n      \"origin\": \"string\",\n      \"code\": \"invalid_format\",\n      \"format\": \"email\",\n      \"path\": [\n        \"body\",\n        \"email\"\n      ],\n      \"message\": \"INVALID EMAIL FORMAT\"\n    },\n    {\n      \"code\": \"custom\",\n      \"path\": [\n        \"body\",\n        \"username\"\n      ],\n      \"message\": \"username must contain 2 parts\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Confirm email",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/confirm-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "confirm-email"
+              ]
+            },
+            "description": "Confirms the email address with the code sent by **Sign up** or **Resend confirmation code**. Codes are valid for 5 minutes.\n\nSet the `otp` collection variable to the code from the email before sending. It must be a string of 6 digits."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Email confirmed",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/confirm-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "confirm-email"
+                  ]
+                },
+                "description": "Confirms the email address with the code sent by **Sign up** or **Resend confirmation code**. Codes are valid for 5 minutes.\n\nSet the `otp` collection variable to the code from the email before sending. It must be a string of 6 digits."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200\n}"
+            },
+            {
+              "name": "Wrong or expired code",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/confirm-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "confirm-email"
+                  ]
+                },
+                "description": "Confirms the email address with the code sent by **Sign up** or **Resend confirmation code**. Codes are valid for 5 minutes.\n\nSet the `otp` collection variable to the code from the email before sending. It must be a string of 6 digits."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Invalid OTP\",\n  \"cause\": {}\n}"
+            },
+            {
+              "name": "Unknown or already confirmed account",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/confirm-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "confirm-email"
+                  ]
+                },
+                "description": "Confirms the email address with the code sent by **Sign up** or **Resend confirmation code**. Codes are valid for 5 minutes.\n\nSet the `otp` collection variable to the code from the email before sending. It must be a string of 6 digits."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Account doesn't exist! OR Email already confirmed\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Resend confirmation code",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/resend-confirm-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "resend-confirm-email"
+              ]
+            },
+            "description": "Emails a new confirmation code. Only works once the previous code has expired.\n\nAfter 3 codes, the address is blocked from requesting more for 10 minutes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Code sent",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/resend-confirm-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "resend-confirm-email"
+                  ]
+                },
+                "description": "Emails a new confirmation code. Only works once the previous code has expired.\n\nAfter 3 codes, the address is blocked from requesting more for 10 minutes."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200\n}"
+            },
+            {
+              "name": "Previous code still valid",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/resend-confirm-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "resend-confirm-email"
+                  ]
+                },
+                "description": "Emails a new confirmation code. Only works once the previous code has expired.\n\nAfter 3 codes, the address is blocked from requesting more for 10 minutes."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"OTP is still valid. Please try again in 300 seconds!\",\n  \"cause\": {}\n}"
+            },
+            {
+              "name": "Too many codes requested",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/resend-confirm-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "resend-confirm-email"
+                  ]
+                },
+                "description": "Emails a new confirmation code. Only works once the previous code has expired.\n\nAfter 3 codes, the address is blocked from requesting more for 10 minutes."
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Max OTP trials has been reached!\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Log in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Returns an access token and a refresh token. Both are saved to collection variables, so the other requests are authorized automatically.\n\nLimited to 5 failed attempts per 5 minutes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const { data } = pm.response.json();",
+                  "    pm.collectionVariables.set(\"accessToken\", data.access_token);",
+                  "    pm.collectionVariables.set(\"refreshToken\", data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Logged in",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Returns an access token and a refresh token. Both are saved to collection variables, so the other requests are authorized automatically.\n\nLimited to 5 failed attempts per 5 minutes."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"access_token\": \"<access-token>\",\n    \"refresh_token\": \"<refresh-token>\"\n  }\n}"
+            },
+            {
+              "name": "Wrong password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Returns an access token and a refresh token. Both are saved to collection variables, so the other requests are authorized automatically.\n\nLimited to 5 failed attempts per 5 minutes."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Password doesn't match!\",\n  \"cause\": {}\n}"
+            },
+            {
+              "name": "Unknown or unconfirmed account",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Returns an access token and a refresh token. Both are saved to collection variables, so the other requests are authorized automatically.\n\nLimited to 5 failed attempts per 5 minutes."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Account doesn't exist! OR Email is not confirmed!\",\n  \"cause\": {}\n}"
+            },
+            {
+              "name": "Too many failed attempts",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "description": "Returns an access token and a refresh token. Both are saved to collection variables, so the other requests are authorized automatically.\n\nLimited to 5 failed attempts per 5 minutes."
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Too Many Requests!!\",\n  \"status\": 429\n}"
+            }
+          ]
+        },
+        {
+          "name": "Sign up or log in with Google",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{googleIdToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/signup-with-gmail",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "signup-with-gmail"
+              ]
+            },
+            "description": "Verifies a Google ID token, then logs the user in. If no account exists for that email, one is created and the response status is `201` instead of `200`.\n\nSet `googleIdToken` to an ID token issued for one of the client IDs in the server's `WEB_CLIENT_IDS`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const { data } = pm.response.json();",
+                  "    pm.collectionVariables.set(\"accessToken\", data.access_token);",
+                  "    pm.collectionVariables.set(\"refreshToken\", data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Existing account",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"idToken\": \"{{googleIdToken}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/signup-with-gmail",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signup-with-gmail"
+                  ]
+                },
+                "description": "Verifies a Google ID token, then logs the user in. If no account exists for that email, one is created and the response status is `201` instead of `200`.\n\nSet `googleIdToken` to an ID token issued for one of the client IDs in the server's `WEB_CLIENT_IDS`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"access_token\": \"<access-token>\",\n    \"refresh_token\": \"<refresh-token>\"\n  }\n}"
+            },
+            {
+              "name": "New account",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"idToken\": \"{{googleIdToken}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/signup-with-gmail",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signup-with-gmail"
+                  ]
+                },
+                "description": "Verifies a Google ID token, then logs the user in. If no account exists for that email, one is created and the response status is `201` instead of `200`.\n\nSet `googleIdToken` to an ID token issued for one of the client IDs in the server's `WEB_CLIENT_IDS`."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 201,\n  \"data\": {\n    \"access_token\": \"<access-token>\",\n    \"refresh_token\": \"<refresh-token>\"\n  }\n}"
+            },
+            {
+              "name": "Email registered with a password",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"idToken\": \"{{googleIdToken}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/signup-with-gmail",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signup-with-gmail"
+                  ]
+                },
+                "description": "Verifies a Google ID token, then logs the user in. If no account exists for that email, one is created and the response status is `201` instead of `200`.\n\nSet `googleIdToken` to an ID token issued for one of the client IDs in the server's `WEB_CLIENT_IDS`."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Invalid account provider\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Request password reset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password-request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "forgot-password-request"
+              ]
+            },
+            "description": "Emails a 6-digit code for resetting the password. Only for confirmed email/password accounts.\n\nThe same limits apply as for confirmation codes: valid for 5 minutes, and a 10-minute block after 3 codes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Code sent",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgot-password-request",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password-request"
+                  ]
+                },
+                "description": "Emails a 6-digit code for resetting the password. Only for confirmed email/password accounts.\n\nThe same limits apply as for confirmation codes: valid for 5 minutes, and a 10-minute block after 3 codes."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 201\n}"
+            },
+            {
+              "name": "Previous code still valid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgot-password-request",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password-request"
+                  ]
+                },
+                "description": "Emails a 6-digit code for resetting the password. Only for confirmed email/password accounts.\n\nThe same limits apply as for confirmation codes: valid for 5 minutes, and a 10-minute block after 3 codes."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"OTP is still valid. Please try again in 300 seconds!\",\n  \"cause\": {}\n}"
+            },
+            {
+              "name": "Unknown account",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/forgot-password-request",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "forgot-password-request"
+                  ]
+                },
+                "description": "Emails a 6-digit code for resetting the password. Only for confirmed email/password accounts.\n\nThe same limits apply as for confirmation codes: valid for 5 minutes, and a 10-minute block after 3 codes."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Unable to send forget password request!\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Check password reset code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/confirm-forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "confirm-forgot-password"
+              ]
+            },
+            "description": "Optional step that checks a reset code without using it up, so a client can validate it before asking for the new password.\n\nSet the `otp` variable to the code from the email."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Code is valid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/confirm-forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "confirm-forgot-password"
+                  ]
+                },
+                "description": "Optional step that checks a reset code without using it up, so a client can validate it before asking for the new password.\n\nSet the `otp` variable to the code from the email."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"_id\": \"6b280ae2aab19ddd16604bd7\",\n    \"firstName\": \"Sara\",\n    \"lastName\": \"Ali\",\n    \"email\": \"sara@example.com\",\n    \"coverImage\": [],\n    \"gender\": 0,\n    \"role\": 0,\n    \"provider\": 0,\n    \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n    \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n    \"__v\": 0,\n    \"username\": \"Sara Ali\",\n    \"id\": \"6b280ae2aab19ddd16604bd7\",\n    \"confirmEmail\": \"2026-12-20T17:05:38.487Z\"\n  }\n}"
+            },
+            {
+              "name": "Wrong or expired code",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/confirm-forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "confirm-forgot-password"
+                  ]
+                },
+                "description": "Optional step that checks a reset code without using it up, so a client can validate it before asking for the new password.\n\nSet the `otp` variable to the code from the email."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Invalid OTP for resseting password\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reset password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\",\n  \"password\": \"{{newPassword}}\",\n  \"confirmPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "reset-password"
+              ]
+            },
+            "description": "Sets a new password using the reset code. All existing sessions are signed out, so log in again afterwards.\n\nOn success, the `password` variable is updated to the new password."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"password\", pm.collectionVariables.get(\"newPassword\"));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Password changed",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\",\n  \"password\": \"{{newPassword}}\",\n  \"confirmPassword\": \"{{newPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "description": "Sets a new password using the reset code. All existing sessions are signed out, so log in again afterwards.\n\nOn success, the `password` variable is updated to the new password."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200\n}"
+            },
+            {
+              "name": "Wrong or expired code",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\",\n  \"password\": \"{{newPassword}}\",\n  \"confirmPassword\": \"{{newPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/auth/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "reset-password"
+                  ]
+                },
+                "description": "Sets a new password using the reset code. All existing sessions are signed out, so log in again afterwards.\n\nOn success, the `password` variable is updated to the new password."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Invalid OTP for resseting password\",\n  \"cause\": {}\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "Profile, token rotation and logout for the signed-in user.",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                ""
+              ]
+            },
+            "description": "Returns the profile of the signed-in user."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/user/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    ""
+                  ]
+                },
+                "description": "Returns the profile of the signed-in user."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"_id\": \"6b280ae2aab19ddd16604bd7\",\n    \"firstName\": \"Sara\",\n    \"lastName\": \"Ali\",\n    \"email\": \"sara@example.com\",\n    \"coverImage\": [],\n    \"gender\": 0,\n    \"role\": 0,\n    \"provider\": 0,\n    \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n    \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n    \"__v\": 0,\n    \"username\": \"Sara Ali\",\n    \"id\": \"6b280ae2aab19ddd16604bd7\",\n    \"confirmEmail\": \"2026-12-20T17:05:38.487Z\"\n  }\n}"
+            },
+            {
+              "name": "Missing token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/user/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    ""
+                  ]
+                },
+                "description": "Returns the profile of the signed-in user."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Unauthorized Account\",\n  \"cause\": {}\n}"
+            },
+            {
+              "name": "Revoked token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/user/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    ""
+                  ]
+                },
+                "description": "Returns the profile of the signed-in user."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Expired login credentials\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Upload profile image",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachment",
+                  "type": "file",
+                  "src": [],
+                  "description": "One JPEG, PNG or GIF image, up to 5 MB"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/profile-image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "profile-image"
+              ]
+            },
+            "description": "Stores an image and returns its path. The file type is checked from the file contents.\n\nThe image is not linked to the user's profile yet. It can be opened at `{{baseUrl}}/` followed by the returned `path`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Image stored",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "attachment",
+                      "type": "file",
+                      "src": [],
+                      "description": "One JPEG, PNG or GIF image, up to 5 MB"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/user/profile-image",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "profile-image"
+                  ]
+                },
+                "description": "Stores an image and returns its path. The file type is checked from the file contents.\n\nThe image is not linked to the user's profile yet. It can be opened at `{{baseUrl}}/` followed by the returned `path`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"file\": {\n      \"fieldname\": \"attachment\",\n      \"originalname\": \"avatar.png\",\n      \"encoding\": \"7bit\",\n      \"mimetype\": \"image/png\",\n      \"size\": 70,\n      \"path\": \"assets/users/48b6ade3-f1b8-4b18-98cd-b085bdeaa8f4.png\"\n    }\n  }\n}"
+            },
+            {
+              "name": "Not an accepted image",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "attachment",
+                      "type": "file",
+                      "src": [],
+                      "description": "One JPEG, PNG or GIF image, up to 5 MB"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/user/profile-image",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "profile-image"
+                  ]
+                },
+                "description": "Stores an image and returns its path. The file type is checked from the file contents.\n\nThe image is not linked to the user's profile yet. It can be opened at `{{baseUrl}}/` followed by the returned `path`."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Your file had an invalid format!\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update account (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Mona\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                ""
+              ]
+            },
+            "description": "Updates the signed-in admin's own account and returns it. Requires the admin role (`role: 1`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Mona\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/user/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    ""
+                  ]
+                },
+                "description": "Updates the signed-in admin's own account and returns it. Requires the admin role (`role: 1`)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"_id\": \"6b280ae2aab19ddd16604bd7\",\n    \"firstName\": \"Mona\",\n    \"lastName\": \"Ali\",\n    \"email\": \"sara@example.com\",\n    \"coverImage\": [],\n    \"gender\": 0,\n    \"role\": 1,\n    \"provider\": 0,\n    \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n    \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n    \"__v\": 1,\n    \"username\": \"Mona Ali\",\n    \"id\": \"6b280ae2aab19ddd16604bd7\",\n    \"confirmEmail\": \"2026-12-20T17:05:38.487Z\"\n  }\n}"
+            },
+            {
+              "name": "Not an admin",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"firstName\": \"Mona\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/user/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    ""
+                  ]
+                },
+                "description": "Updates the signed-in admin's own account and returns it. Requires the admin role (`role: 1`)."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Forbidden Account\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Rotate tokens",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "Authorization",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{refreshToken}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/rotate-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "rotate-token"
+              ]
+            },
+            "description": "Exchanges the refresh token for a new pair of tokens and revokes the old pair. Send the **refresh** token in the `Authorization` header.\n\nOnly works once the access token has expired or is within 5 minutes of expiring. The new tokens are saved to the collection variables."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const { data } = pm.response.json();",
+                  "    pm.collectionVariables.set(\"accessToken\", data.access_token);",
+                  "    pm.collectionVariables.set(\"refreshToken\", data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "New tokens",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{refreshToken}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/user/rotate-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "rotate-token"
+                  ]
+                },
+                "description": "Exchanges the refresh token for a new pair of tokens and revokes the old pair. Send the **refresh** token in the `Authorization` header.\n\nOnly works once the access token has expired or is within 5 minutes of expiring. The new tokens are saved to the collection variables."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"access_token\": \"<access-token>\",\n    \"refresh_token\": \"<refresh-token>\"\n  }\n}"
+            },
+            {
+              "name": "Access token still valid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "Authorization",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{refreshToken}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/user/rotate-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "rotate-token"
+                  ]
+                },
+                "description": "Exchanges the refresh token for a new pair of tokens and revokes the old pair. Send the **refresh** token in the `Authorization` header.\n\nOnly works once the access token has expired or is within 5 minutes of expiring. The new tokens are saved to the collection variables."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Can't create new login credentials before access token expires\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Log out of this device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "logout"
+              ]
+            },
+            "description": "Revokes the current access and refresh tokens. The JSON body is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Logged out",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/user/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "logout"
+                  ]
+                },
+                "description": "Revokes the current access and refresh tokens. The JSON body is required."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200\n}"
+            }
+          ]
+        },
+        {
+          "name": "Log out of all sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "logout"
+              ]
+            },
+            "description": "Invalidates every token issued to the user so far. The JSON body is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Logged out",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/user/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "user",
+                    "logout"
+                  ]
+                },
+                "description": "Invalidates every token issued to the user so far. The JSON body is required."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "description": "Send, list, read and delete messages. Sending is open to anyone. The other requests need an access token.",
+      "item": [
+        {
+          "name": "Send message (anonymous)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "receiverId",
+                  "value": "{{receiverId}}",
+                  "type": "text",
+                  "description": "Required. ID of the receiving user"
+                },
+                {
+                  "key": "content",
+                  "value": "What is your favourite book?",
+                  "type": "text",
+                  "description": "2 to 50,000 characters. Required when there are no attachments"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/message/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                ""
+              ]
+            },
+            "description": "Sends a message without an `Authorization` header, so no sender is recorded.\n\nThe new message's ID is saved to the `messageId` variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const { data } = pm.response.json();",
+                  "    pm.collectionVariables.set(\"messageId\", data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Message sent",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "receiverId",
+                      "value": "{{receiverId}}",
+                      "type": "text",
+                      "description": "Required. ID of the receiving user"
+                    },
+                    {
+                      "key": "content",
+                      "value": "What is your favourite book?",
+                      "type": "text",
+                      "description": "2 to 50,000 characters. Required when there are no attachments"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/message/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ""
+                  ]
+                },
+                "description": "Sends a message without an `Authorization` header, so no sender is recorded.\n\nThe new message's ID is saved to the `messageId` variable."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 201,\n  \"data\": {\n    \"_id\": \"6b280ae2aab19ddd16604bd8\",\n    \"content\": \"What is your favourite book?\",\n    \"attachments\": [],\n    \"receiverId\": \"6b280ae2aab19ddd16604bd7\",\n    \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n    \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n    \"__v\": 0,\n    \"id\": \"6b280ae2aab19ddd16604bd8\"\n  }\n}"
+            },
+            {
+              "name": "No content or attachments",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "receiverId",
+                      "value": "{{receiverId}}",
+                      "type": "text",
+                      "description": "Required. ID of the receiving user"
+                    },
+                    {
+                      "key": "content",
+                      "value": "What is your favourite book?",
+                      "type": "text",
+                      "description": "2 to 50,000 characters. Required when there are no attachments"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/message/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ""
+                  ]
+                },
+                "description": "Sends a message without an `Authorization` header, so no sender is recorded.\n\nThe new message's ID is saved to the `messageId` variable."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Validation Error\",\n  \"cause\": [\n    {\n      \"code\": \"custom\",\n      \"path\": [\n        \"content\"\n      ],\n      \"message\": \"missing message content\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "Unknown receiver",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "receiverId",
+                      "value": "{{receiverId}}",
+                      "type": "text",
+                      "description": "Required. ID of the receiving user"
+                    },
+                    {
+                      "key": "content",
+                      "value": "What is your favourite book?",
+                      "type": "text",
+                      "description": "2 to 50,000 characters. Required when there are no attachments"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/message/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ""
+                  ]
+                },
+                "description": "Sends a message without an `Authorization` header, so no sender is recorded.\n\nThe new message's ID is saved to the `messageId` variable."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Invalid receiver ID\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Send message (signed in, with images)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "receiverId",
+                  "value": "{{receiverId}}",
+                  "type": "text",
+                  "description": "Required. ID of the receiving user"
+                },
+                {
+                  "key": "content",
+                  "value": "Guess where this is!",
+                  "type": "text",
+                  "description": "Optional when there is at least one attachment"
+                },
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [],
+                  "description": "Up to 3 JPEG, PNG or GIF images, 5 MB each"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/message/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                ""
+              ]
+            },
+            "description": "Sends a message as the signed-in user, with up to 3 images. The sender is recorded in `senderId`.\n\nAttachment paths can be opened at `{{baseUrl}}/` followed by the path."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const { data } = pm.response.json();",
+                  "    pm.collectionVariables.set(\"messageId\", data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Message sent",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "receiverId",
+                      "value": "{{receiverId}}",
+                      "type": "text",
+                      "description": "Required. ID of the receiving user"
+                    },
+                    {
+                      "key": "content",
+                      "value": "Guess where this is!",
+                      "type": "text",
+                      "description": "Optional when there is at least one attachment"
+                    },
+                    {
+                      "key": "attachments",
+                      "type": "file",
+                      "src": [],
+                      "description": "Up to 3 JPEG, PNG or GIF images, 5 MB each"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/message/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ""
+                  ]
+                },
+                "description": "Sends a message as the signed-in user, with up to 3 images. The sender is recorded in `senderId`.\n\nAttachment paths can be opened at `{{baseUrl}}/` followed by the path."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 201,\n  \"data\": {\n    \"_id\": \"6b280ae2aab19ddd16604bd9\",\n    \"content\": \"Guess where this is!\",\n    \"attachments\": [\n      \"assets/messages/ba664bfb-5a19-4f54-8af1-bf485e0136cb.png\"\n    ],\n    \"receiverId\": \"6b280ae2aab19ddd16604bd7\",\n    \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n    \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n    \"__v\": 0,\n    \"id\": \"6b280ae2aab19ddd16604bd9\",\n    \"senderId\": \"6b280ae2aab19ddd16604bd7\"\n  }\n}"
+            },
+            {
+              "name": "More than 3 images",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "receiverId",
+                      "value": "{{receiverId}}",
+                      "type": "text",
+                      "description": "Required. ID of the receiving user"
+                    },
+                    {
+                      "key": "content",
+                      "value": "Guess where this is!",
+                      "type": "text",
+                      "description": "Optional when there is at least one attachment"
+                    },
+                    {
+                      "key": "attachments",
+                      "type": "file",
+                      "src": [],
+                      "description": "Up to 3 JPEG, PNG or GIF images, 5 MB each"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/message/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ""
+                  ]
+                },
+                "description": "Sends a message as the signed-in user, with up to 3 images. The sender is recorded in `senderId`.\n\nAttachment paths can be opened at `{{baseUrl}}/` followed by the path."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Validation Error\",\n  \"cause\": [\n    {\n      \"origin\": \"array\",\n      \"code\": \"too_big\",\n      \"maximum\": 3,\n      \"inclusive\": true,\n      \"path\": [\n        \"files\"\n      ],\n      \"message\": \"Too big: expected array to have <=3 items\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "List messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/message/?type=0&page=1&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "0",
+                  "description": "0 received (default), 1 sent, 2 both"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number, default 1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "Messages per page, default 5"
+                }
+              ]
+            },
+            "description": "Returns the signed-in user's messages, newest first. `count` is the total number of matching messages and `pages` the number of pages."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Received messages",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/message/?type=0&page=1&limit=5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ""
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "0",
+                      "description": "0 received (default), 1 sent, 2 both"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Page number, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "5",
+                      "description": "Messages per page, default 5"
+                    }
+                  ]
+                },
+                "description": "Returns the signed-in user's messages, newest first. `count` is the total number of matching messages and `pages` the number of pages."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"currentPage\": 1,\n    \"count\": 2,\n    \"limit\": 5,\n    \"pages\": 1,\n    \"docs\": [\n      {\n        \"_id\": \"6b280ae2aab19ddd16604bd9\",\n        \"content\": \"Guess where this is!\",\n        \"attachments\": [\n          \"assets/messages/ba664bfb-5a19-4f54-8af1-bf485e0136cb.png\"\n        ],\n        \"receiverId\": \"6b280ae2aab19ddd16604bd7\",\n        \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n        \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n        \"__v\": 0,\n        \"id\": \"6b280ae2aab19ddd16604bd9\",\n        \"senderId\": \"6b280ae2aab19ddd16604bd7\"\n      },\n      {\n        \"_id\": \"6b280ae2aab19ddd16604bd8\",\n        \"content\": \"What is your favourite book?\",\n        \"attachments\": [],\n        \"receiverId\": \"6b280ae2aab19ddd16604bd7\",\n        \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n        \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n        \"__v\": 0,\n        \"id\": \"6b280ae2aab19ddd16604bd8\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get message",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/message/:messageId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                ":messageId"
+              ],
+              "variable": [
+                {
+                  "key": "messageId",
+                  "value": "{{messageId}}",
+                  "description": "ID of a message you received"
+                }
+              ]
+            },
+            "description": "Returns one message. Only its recipient can read it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Message",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/message/:messageId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ":messageId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "messageId",
+                      "value": "{{messageId}}",
+                      "description": "ID of a message you received"
+                    }
+                  ]
+                },
+                "description": "Returns one message. Only its recipient can read it."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"_id\": \"6b280ae2aab19ddd16604bd8\",\n    \"content\": \"What is your favourite book?\",\n    \"attachments\": [],\n    \"receiverId\": \"6b280ae2aab19ddd16604bd7\",\n    \"createdAt\": \"2026-12-20T17:05:38.246Z\",\n    \"updatedAt\": \"2026-12-20T17:05:38.246Z\",\n    \"__v\": 0,\n    \"id\": \"6b280ae2aab19ddd16604bd8\"\n  }\n}"
+            },
+            {
+              "name": "Not found, or not the recipient",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/message/:messageId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ":messageId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "messageId",
+                      "value": "{{messageId}}",
+                      "description": "ID of a message you received"
+                    }
+                  ]
+                },
+                "description": "Returns one message. Only its recipient can read it."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Invalid message with this ID!!!\",\n  \"cause\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete message",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/message/:messageId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                ":messageId"
+              ],
+              "variable": [
+                {
+                  "key": "messageId",
+                  "value": "{{messageId}}",
+                  "description": "ID of a message you received"
+                }
+              ]
+            },
+            "description": "Permanently deletes a message. Only its recipient can delete it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/message/:messageId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ":messageId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "messageId",
+                      "value": "{{messageId}}",
+                      "description": "ID of a message you received"
+                    }
+                  ]
+                },
+                "description": "Permanently deletes a message. Only its recipient can delete it."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Done\",\n  \"status\": 200,\n  \"data\": {\n    \"acknowledged\": true,\n    \"deletedCount\": 1\n  }\n}"
+            },
+            {
+              "name": "Not found, or not the recipient",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/message/:messageId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "message",
+                    ":messageId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "messageId",
+                      "value": "{{messageId}}",
+                      "description": "ID of a message you received"
+                    }
+                  ]
+                },
+                "description": "Permanently deletes a message. Only its recipient can delete it."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error_message\": \"Invalid message ID to be deleted!!!\",\n  \"cause\": {}\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9000",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "Sara Ali",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "your-email@example.com",
+      "type": "string"
+    },
+    {
+      "key": "phone",
+      "value": "+201001234567",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "Passw0rd!",
+      "type": "string"
+    },
+    {
+      "key": "newPassword",
+      "value": "NewPass1!",
+      "type": "string"
+    },
+    {
+      "key": "otp",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "googleIdToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "receiverId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "messageId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
