@@ -124,7 +124,6 @@ There is also a `start:prod` script that runs the API in cluster mode. It needs 
 
 The API listens on `http://localhost:9000` unless `PORT` is set.
 
-> **Getting `429 Too Many Requests` on every request?** The rate limiter only accepts requests from IP addresses located in Egypt, and `localhost` has no location. For local development, change the `limit` function in `src/common/utils/limiter.js` to return `limit` for every request.
 
 ## API overview
 
