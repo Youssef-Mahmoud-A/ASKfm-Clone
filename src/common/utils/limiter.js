@@ -25,10 +25,10 @@ export const generateLimiter = ({
 }) => {
     return rateLimit({
         windowMs: ttl * 60 * 1000,
-        validate: {headersResetTime: false},
+        validate: { headersResetTime: false },
         limit: function (req) {
             const data = fromWhere(req.ip);
-            return data?.country == "EG" ? limit : 0
+            return ["EG", "US"].includes(data?.country) ? limit : Math.min(limit, 100)
         },
         legacyHeaders,
         standardHeaders,

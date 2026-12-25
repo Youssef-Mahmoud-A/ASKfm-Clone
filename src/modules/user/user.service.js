@@ -9,7 +9,7 @@ import { UserModel } from '../../DB/Model/user.model.js';
 export const profile = async (account) => {
     return account
 }
-
+;
 
 export const update = async (user, data) => {
 

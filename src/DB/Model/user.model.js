@@ -26,7 +26,7 @@ const userSchema = new mongoose.Schema({
 
     password: {
         type: String,
-        required: function(){
+        required: function () {
             return this.provider == ProviderEnum.SYSTEM
         }
     },
@@ -58,7 +58,15 @@ const userSchema = new mongoose.Schema({
 }, {
     timestamps: true,
     toObject: { virtuals: true },
-    toJSON: { virtuals: true },
+    toJSON: {
+        virtuals: true,
+        transform: (doc, ret) => {
+            delete ret.password;
+            delete ret.phone;
+            delete ret.__v;
+            return ret;
+        }
+    },
     strict: true,
     strictQuery: true,
     autoIndex: true

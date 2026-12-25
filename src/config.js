@@ -31,3 +31,4 @@ export const REFRESH_TOKEN_EXPIRES_IN = parseInt(process.env.REFRESH_TOKEN_EXPIR
 
 export const WEB_CLIENT_IDS = process.env.WEB_CLIENT_IDS.split(",")
 export const ORIGINS = process.env.ORIGINS.split(",") || []
+

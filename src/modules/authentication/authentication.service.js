@@ -1,10 +1,9 @@
-import { FAILOVER_MODES } from "redis";
 import { EmailSubjectEnum, ProviderEnum } from "../../common/enum/index.js";
 import { BadRequestException, ConflictException, NotFoundException, TooManyRequestException } from "../../common/exceptions/index.js";
 import { createOne, findOne } from "../../common/repository/index.js";
 import { compare, createLoginCredentials, encryption, hash, userBaseRevokeTokenKey } from "../../common/security/index.js";
 import { del, expire, get, incrBy, keys, set, ttl } from "../../common/services/cache.service.js";
-import { createOtp, emailEvent, sendEmail, UserEmailKey, UserEmailTrialsKey } from "../../common/utils/index.js";
+import { createOtp, emailEvent, UserEmailKey, UserEmailTrialsKey } from "../../common/utils/index.js";
 import { WEB_CLIENT_IDS } from "../../config.js";
 import { UserModel } from "../../DB/Model/user.model.js"
 import { OAuth2Client } from 'google-auth-library';
